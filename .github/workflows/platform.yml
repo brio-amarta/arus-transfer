@@ -18,6 +18,8 @@ jobs:
       - run: terraform validate
       - run: terraform test
   kind:
+    # GITHUB_TOKEN cannot check out a different private repository.
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

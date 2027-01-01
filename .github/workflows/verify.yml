@@ -14,6 +14,8 @@ jobs:
       - if: always()
         run: docker compose down -v
   system:
+    # GITHUB_TOKEN cannot check out a different private repository.
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
