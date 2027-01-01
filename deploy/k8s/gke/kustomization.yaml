@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+  - scaling.yaml
+namespace: banking
+images:
+  - name: brio/arus
+    newName: registry.invalid/banking/arus
+    newTag: release
+  - name: brio/waspada
+    newName: registry.invalid/banking/waspada
+    newTag: release
+# HPA owns replica counts, including during the next application deploy.
+patches:
+  - target:
+      kind: Deployment
+    patch: |-
+      - op: remove
+        path: /spec/replicas

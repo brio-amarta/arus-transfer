@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Arus · Transfer antar-rekening</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body class="transfer">
+<header><nav>
+  <svg class="logo" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg>
+  <strong>Arus</strong>
+  <small>Operator transfer</small>
+  <span class="env">Demo lokal</span>
+</nav></header>
+<main>
+  <section>
+    <div><h1>Transfer antar-rekening</h1><p>Kelola saldo dan periksa jurnal setiap transfer.</p></div>
+    <div class="actions"><button id="reload">Muat ulang</button><button id="new" class="primary">＋ Transfer baru</button></div>
+  </section>
+  <div id="cards"></div>
+  <div id="message" role="status"></div>
+  <div class="panel">
+    <div class="row">
+      <h2>Riwayat transfer</h2>
+      <select id="filter" aria-label="Filter status">
+        <option value="">Semua status</option><option value="REVIEW">Perlu tinjauan</option><option value="POSTED">Berhasil</option><option value="PENDING">Menunggu</option><option value="INSUFFICIENT">Saldo kurang</option><option value="BLOCKED">Diblokir</option>
+      </select>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Waktu lokal</th><th>Asal → Tujuan</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div id="empty">Memuat data…</div>
+  </div>
+</main>
+<dialog id="create">
+  <div class="row"><h2>Transfer baru</h2><button class="close" aria-label="Tutup">×</button></div>
+  <form id="payment">
+    <label>Rekening asal<select id="from"></select></label>
+      <label>Rekening tujuan<select id="to"></select></label>
+    <label>Nominal (Rp)<input id="amount" type="number" required min="1" step="1" max="1000000000" value="250000"></label>
+    <small>Gunakan data simulasi. Saldo baru berubah setelah transfer berhasil.</small>
+    <p class="error" role="alert"></p>
+    <button class="primary">Kirim transfer</button>
+  </form>
+</dialog>
+<dialog id="detail">
+  <div class="row"><h2>Detail transfer</h2><button class="close" aria-label="Tutup">×</button></div>
+  <div id="facts"></div>
+  <div id="next"></div>
+  <p class="error" role="alert"></p>
+</dialog>
+</body>
+</html>

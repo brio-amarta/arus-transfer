@@ -1,0 +1,4 @@
+name: banking-system
+include:
+  - stack.yaml
+  - waspada-risk/compose.yaml

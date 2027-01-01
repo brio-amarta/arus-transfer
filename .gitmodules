@@ -1,0 +1,3 @@
+[submodule "waspada-risk"]
+	path = waspada-risk
+	url = https://github.com/brio-amarta/waspada-risk.git

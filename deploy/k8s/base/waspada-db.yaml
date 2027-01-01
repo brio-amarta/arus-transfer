@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: waspada-db
+spec:
+  clusterIP: None
+  selector: {app: waspada-db}
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: waspada-db
+spec:
+  serviceName: waspada-db
+  replicas: 1
+  selector:
+    matchLabels: {app: waspada-db}
+  template:
+    metadata:
+      labels: {app: waspada-db, tier: storage}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 70
+        runAsUser: 70
+        runAsGroup: 70
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: waspada-db
+          image: postgres:16-alpine
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: banking-credentials, key: waspada-db}
+            - {name: POSTGRES_USER, value: waspada}
+            - {name: POSTGRES_DB, value: waspada}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "waspada", "-h", "127.0.0.1"]
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: "1", memory: 768Mi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests: {storage: 10Gi}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: waspada-db-ingress
+spec:
+  podSelector:
+    matchLabels: {app: waspada-db}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: waspada}
+      ports:
+        - {protocol: TCP, port: 5432}

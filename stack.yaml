@@ -1,0 +1,30 @@
+services:
+  arus:
+    build: .
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-demo1234}
+      RISK_PASSWORD: ${RISK_PASSWORD:-internal-demo}
+      DB_PASSWORD: ${ARUS_DB_PASSWORD:-arus-local}
+      RISK_URL: http://waspada:8080
+    depends_on:
+      arus-db:
+        condition: service_healthy
+
+    mem_limit: 512m
+  arus-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: arus
+      POSTGRES_DB: arus
+      POSTGRES_PASSWORD: ${ARUS_DB_PASSWORD:-arus-local}
+    volumes:
+      - arus-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arus"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  arus-data:

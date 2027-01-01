@@ -1,0 +1,93 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: arus
+spec:
+  selector: {app: arus}
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: arus
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: arus}
+  template:
+    metadata:
+      labels: {app: arus, tier: api}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: arus}
+      containers:
+        - name: arus
+          image: brio/arus:demo
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: banking-credentials, key: arus-db}
+            - name: RISK_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: banking-credentials, key: risk}
+            - name: DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: banking-credentials, key: demo}
+            - name: RISK_URL
+              value: http://waspada:8080
+            - name: MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE
+              value: "readinessState,db"
+            - name: SPRING_FLYWAY_CONNECTRETRIES
+              value: "12"
+            - name: SPRING_DATASOURCE_HIKARI_CONNECTIONTIMEOUT
+              value: "3000"
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: "1", memory: 640Mi}
+          startupProbe:
+            httpGet: {path: /actuator/health/liveness, port: 8080}
+            periodSeconds: 3
+            failureThreshold: 50
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: 8080}
+            timeoutSeconds: 3
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: 8080}
+            timeoutSeconds: 5
+            periodSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 128Mi}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: arus
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: arus}

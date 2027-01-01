@@ -1,0 +1,43 @@
+name: Kubernetes and Terraform
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deploy/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.13.5
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false -lockfile=readonly
+      - run: terraform validate
+      - run: terraform test
+  kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Install kind
+        run: |
+          url=https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0
+          curl -fsSL "$url/kind-linux-amd64" -o kind-linux-amd64
+          curl -fsSL "$url/kind-linux-amd64.sha256sum" | sha256sum -c -
+          mkdir -p .runtime/bin
+          install -m 755 kind-linux-amd64 .runtime/bin/kind
+      - run: deploy/scripts/local.sh up
+      - run: deploy/scripts/local.sh test
+      - name: Check the GKE overlay against the local API server
+        run: |
+          deploy/scripts/gke.sh render
+          kubectl --kubeconfig .runtime/kind.yaml apply -f .runtime/gke-release.yaml --dry-run=server
+      - if: failure()
+        run: kubectl --kubeconfig .runtime/kind.yaml -n banking get pods,events
+      - if: always()
+        run: deploy/scripts/local.sh delete

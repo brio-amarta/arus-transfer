@@ -1,0 +1,7 @@
+include:
+  - stack.yaml
+services:
+  waspada:
+    image: wiremock/wiremock:3.13.1
+    volumes:
+      - ./mock:/home/wiremock/mappings:ro
