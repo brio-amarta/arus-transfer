@@ -29,7 +29,13 @@ case "${1:-status}" in
     }
     arus=$(build arus .)
     waspada=$(build waspada waspada-risk)
-    kind load docker-image --name "$name" "$arus" "$waspada" postgres:16-alpine redis:7-alpine
+    # Restrict the archive to the node architecture. A multi-platform index
+    # can reference blobs absent from the runner's local containerd store.
+    platform=$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')
+    archive=$(mktemp .runtime/images.XXXXXX)
+    trap 'rm -f "$archive"' EXIT
+    docker image save --platform "$platform" -o "$archive" "$arus" "$waspada" postgres:16-alpine redis:7-alpine
+    kind load image-archive --name "$name" "$archive"
     kubectl kustomize deploy/k8s/local | sed -e "s|brio/arus:demo|$arus|" \
       -e "s|brio/waspada:demo|$waspada|" >.runtime/local.yaml
     deploy/scripts/apply.sh "$context" .runtime/local.yaml

@@ -15,7 +15,7 @@ Terminal menampilkan kata sandi acak dan membuka dua port lokal selama proses be
 
 ### Instalasi baru dari Git
 
-Unduh juga submodul Waspada dengan `git submodule update --init`. Siapkan Docker dengan BuildKit, kubectl dengan Kustomize, kind, Bash, OpenSSL, dan Python 3. Versi uji menggunakan kind 0.33.0 dan kubectl 1.36.1. Binary dan kubeconfig dihasilkan atau dipasang secara lokal. Perintah berikut membuat cluster khusus jika belum ada, menjalankan pengujian Maven di Docker, memuat image, dan menunggu rollout.
+Unduh juga submodul Waspada dengan `git submodule update --init`. Siapkan Docker dengan BuildKit dan dukungan `docker image save --platform`, kubectl dengan Kustomize, kind, Bash, OpenSSL, dan Python 3. Versi uji menggunakan kind 0.33.0 dan kubectl 1.36.1. Binary dan kubeconfig dihasilkan atau dipasang secara lokal. Perintah berikut membuat cluster khusus jika belum ada, menjalankan pengujian Maven di Docker, memuat image, dan menunggu rollout.
 
 ```sh
 ./deploy/scripts/local.sh up
