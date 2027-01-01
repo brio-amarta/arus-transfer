@@ -1,5 +1,8 @@
 # Arus · Transfer antar-rekening
 
+[![Transfer and integration tests](https://github.com/brio-amarta/arus-transfer/actions/workflows/verify.yml/badge.svg)](https://github.com/brio-amarta/arus-transfer/actions/workflows/verify.yml)
+[![Kubernetes and Terraform](https://github.com/brio-amarta/arus-transfer/actions/workflows/platform.yml/badge.svg)](https://github.com/brio-amarta/arus-transfer/actions/workflows/platform.yml)
+
 **Java 21 · Spring Boot · PostgreSQL · Flyway · WireMock · Docker**
 
 Arus adalah layanan simulasi transfer rupiah untuk operator bank. Tujuannya menjaga saldo tetap konsisten saat pengguna mengirim ulang permintaan, transaksi berlangsung bersamaan, atau layanan pemeriksaan risiko terputus.
